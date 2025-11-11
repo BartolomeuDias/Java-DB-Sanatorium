@@ -16,6 +16,7 @@
         <a href="${pageContext.request.contextPath}/staff" class="list-group-item list-group-item-action">Персонал</a>
         <a href="${pageContext.request.contextPath}/procedures" class="list-group-item list-group-item-action">Процедуры</a>
         <a href="${pageContext.request.contextPath}/room-procedures" class="list-group-item list-group-item-action">Комнаты для процедур</a>
+        <a href="${pageContext.request.contextPath}/procedure-schedule" class="list-group-item list-group-item-action">Расписание процедур</a>
     </div>
 </div>
 </body>
