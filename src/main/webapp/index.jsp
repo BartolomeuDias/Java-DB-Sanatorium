@@ -14,6 +14,8 @@
         <a href="${pageContext.request.contextPath}/hotel-rooms" class="list-group-item list-group-item-action">Номера отеля</a>
         <a href="${pageContext.request.contextPath}/bookings" class="list-group-item list-group-item-action">Бронирования</a>
         <a href="${pageContext.request.contextPath}/staff" class="list-group-item list-group-item-action">Персонал</a>
+        <a href="${pageContext.request.contextPath}/procedures" class="list-group-item list-group-item-action">Процедуры</a>
+        <a href="${pageContext.request.contextPath}/room-procedures" class="list-group-item list-group-item-action">Комнаты для процедур</a>
     </div>
 </div>
 </body>
