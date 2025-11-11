@@ -11,7 +11,7 @@
     <h1 class="text-center mb-4">Система управления санаторием</h1>
     <div class="list-group">
         <a href="${pageContext.request.contextPath}/clients" class="list-group-item list-group-item-action">Клиенты</a>
-        <a href="${pageContext.request.contextPath}/rooms" class="list-group-item list-group-item-action">Номера отеля</a>
+        <a href="${pageContext.request.contextPath}/hotel-rooms" class="list-group-item list-group-item-action">Номера отеля</a>
         <a href="${pageContext.request.contextPath}/bookings" class="list-group-item list-group-item-action">Бронирования</a>
     </div>
 </div>
