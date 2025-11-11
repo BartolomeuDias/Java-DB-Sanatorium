@@ -13,6 +13,7 @@
         <a href="${pageContext.request.contextPath}/clients" class="list-group-item list-group-item-action">Клиенты</a>
         <a href="${pageContext.request.contextPath}/hotel-rooms" class="list-group-item list-group-item-action">Номера отеля</a>
         <a href="${pageContext.request.contextPath}/bookings" class="list-group-item list-group-item-action">Бронирования</a>
+        <a href="${pageContext.request.contextPath}/staff" class="list-group-item list-group-item-action">Персонал</a>
     </div>
 </div>
 </body>
