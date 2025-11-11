@@ -95,12 +95,14 @@ public class ClientServlet extends HttpServlet {
                 try {
                     int id = Integer.parseInt(idParam);
                     clientService.deleteById(id);
+                    // Успешно — redirect
+                    resp.sendRedirect("clients");
+                    return;
                 } catch (Exception e) {
-                    req.setAttribute("deleteError", "Нельзя удалить: клиент используется в бронированиях.");
+                    // ОШИБКА — НЕ redirect, а forward!
+                    req.setAttribute("deleteError", e.getMessage());
                 }
             }
-            resp.sendRedirect("clients");
-            return;
         }
 
         if ("edit".equals(action)) {
@@ -117,6 +119,7 @@ public class ClientServlet extends HttpServlet {
             }
         }
 
+        // ВСЕГДА forward — чтобы сохранить атрибуты
         loadClientsAndForward(req, resp);
     }
 

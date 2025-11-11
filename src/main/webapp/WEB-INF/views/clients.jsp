@@ -10,7 +10,6 @@
         h1 { color: #2c3e50; text-align: center; margin-bottom: 30px; font-weight: 600; }
         .container { max-width: 1100px; margin: 0 auto; }
 
-        /* Форма добавления */
         .add-form {
             background: #ffffff; padding: 22px; border-radius: 12px; box-shadow: 0 3px 15px rgba(0,0,0,0.08);
             margin-bottom: 30px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
@@ -31,13 +30,11 @@
         }
         .add-form button:hover { background: #219653; }
 
-        /* Ошибки */
         .error {
             background: #e74c3c; color: white; padding: 14px; border-radius: 8px;
             margin: 15px 0; text-align: center; font-weight: 500; box-shadow: 0 2px 8px rgba(231,76,60,0.2);
         }
 
-        /* Таблица */
         table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 3px 15px rgba(0,0,0,0.08); border-radius: 10px; overflow: hidden; }
         th { background: #34495e; color: #ecf0f1; padding: 16px 14px; text-align: left; font-weight: 600; }
         td { padding: 14px; border-bottom: 1px solid #eee; }
@@ -48,7 +45,7 @@
         }
         .actions a:hover { color: #1a6ca8; text-decoration: underline; }
 
-        /* Модальное окно */
+        /* Модальное окно редактирования */
         .modal {
             display: none; position: fixed; z-index: 1000; left: 0; top: 0;
             width: 100%; height: 100%; background-color: rgba(0,0,0,0.55);
@@ -84,21 +81,36 @@
             color: #aaa; font-weight: bold; transition: color 0.2s;
         }
         .close:hover { color: #e74c3c; }
+
+        /* ТОСТ-УВЕДОМЛЕНИЕ */
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 2000; max-width: 500px; width: 90%;
+        }
+        .toast-content {
+            background: #e74c3c; color: white; padding: 16px 20px;
+            border-radius: 10px; box-shadow: 0 8px 25px rgba(231,76,60,0.3);
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 16px; font-weight: 500; animation: toastSlide 0.4s ease-out;
+        }
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-close {
+            cursor: pointer; font-size: 22px; font-weight: bold; margin-left: 15px;
+            transition: color 0.2s;
+        }
+        .toast-close:hover { color: #fff; }
     </style>
 </head>
 <body>
-
 <div class="container">
     <h1>Клиенты санатория</h1>
 
     <!-- ОШИБКА ПРИ ДОБАВЛЕНИИ -->
     <c:if test="${not empty addError}">
         <div class="error">${addError}</div>
-    </c:if>
-
-    <!-- ОШИБКА ПРИ УДАЛЕНИИ -->
-    <c:if test="${not empty deleteError}">
-        <div class="error">${deleteError}</div>
     </c:if>
 
     <!-- ФОРМА ДОБАВЛЕНИЯ -->
@@ -137,20 +149,19 @@
                         '${c.birthDate != null ? c.birthDate.toLocalDate() : ''}', 
                         '${c.phone}', '${c.email}'); return false;">Изменить</a>
                     <a href="clients?action=delete&id=${c.clientId}"
-                       onclick="return confirm('Удалить клиента ${c.fullName}?')">Удалить</a>
+                       onclick="return true;">Удалить</a>
                 </td>
             </tr>
         </c:forEach>
     </table>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО ДЛЯ РЕДАКТИРОВАНИЯ -->
+<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->
 <div id="editModal" class="modal" style="display: ${showEditModal == true ? 'flex' : 'none'};">
     <div class="modal-content">
         <span class="close" onclick="closeEditModal()">×</span>
         <div class="modal-header">Редактирование клиента</div>
 
-        <!-- ОШИБКА В МОДАЛКЕ -->
         <c:if test="${not empty modalError}">
             <p style="color: #c0392b; background: #fdf2f2; padding: 12px; border-radius: 6px; margin: 12px 0; border: 1px solid #f5c6cb;">
                 ${modalError}
@@ -178,6 +189,14 @@
     </div>
 </div>
 
+<!-- ТОСТ-УВЕДОМЛЕНИЕ -->
+<div id="toast" class="toast" style="display: none;">
+    <div class="toast-content">
+        <span id="toastMessage"></span>
+        <span class="toast-close" onclick="closeToast()">×</span>
+    </div>
+</div>
+
 <script>
     function openEditModal(id, fullName, birthDate, phone, email) {
         document.getElementById('editId').value = id;
@@ -192,7 +211,6 @@
         document.getElementById('editModal').style.display = 'none';
     }
 
-    // Закрытие по клику вне окна
     window.onclick = function(event) {
         const modal = document.getElementById('editModal');
         if (event.target === modal) {
@@ -200,11 +218,26 @@
         }
     }
 
-    // Автооткрытие при ошибке
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        const msg = document.getElementById('toastMessage');
+        msg.textContent = message;
+        toast.style.display = 'block';
+        setTimeout(() => {
+            if (toast.style.display === 'block') closeToast();
+        }, 4000);
+    }
+
+    function closeToast() {
+        document.getElementById('toast').style.display = 'none';
+    }
+
     <c:if test="${showEditModal == true}">
-        window.onload = function() {
-            document.getElementById('editModal').style.display = 'flex';
-        };
+        window.onload = function() { document.getElementById('editModal').style.display = 'flex'; };
+    </c:if>
+
+    <c:if test="${not empty deleteError}">
+        window.onload = function() { showToast("${deleteError}"); };
     </c:if>
 </script>
 </body>
