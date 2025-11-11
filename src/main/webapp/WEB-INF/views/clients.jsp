@@ -106,6 +106,16 @@
 </head>
 <body>
 <div class="container">
+
+	<div style="margin-top: 40px; text-align: center;">
+	    <a href="${pageContext.request.contextPath}/" 
+	       style="display: inline-block; padding: 12px 28px; background: #3498db; color: white; 
+	              text-decoration: none; font-weight: 600; border-radius: 8px; 
+	              transition: background 0.2s; box-shadow: 0 3px 10px rgba(52,152,219,0.2);">
+	        На главную
+	    </a>
+	</div>
+	
     <h1>Клиенты санатория</h1>
 
     <!-- ОШИБКА ПРИ ДОБАВЛЕНИИ -->
