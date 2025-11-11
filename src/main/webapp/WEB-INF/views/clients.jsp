@@ -1,0 +1,211 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Клиенты санатория</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 30px; background: #f4f6f9; color: #333; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 30px; font-weight: 600; }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        /* Форма добавления */
+        .add-form {
+            background: #ffffff; padding: 22px; border-radius: 12px; box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+            border: 1px solid #e0e0e0;
+        }
+        .add-form input {
+            padding: 11px 14px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+        .add-form input:focus {
+            outline: none; border-color: #3498db; box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+        }
+        .add-form input[type="date"] { width: 160px; }
+        .add-form button {
+            background: #27ae60; color: white; border: none; padding: 12px 28px;
+            font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .add-form button:hover { background: #219653; }
+
+        /* Ошибки */
+        .error {
+            background: #e74c3c; color: white; padding: 14px; border-radius: 8px;
+            margin: 15px 0; text-align: center; font-weight: 500; box-shadow: 0 2px 8px rgba(231,76,60,0.2);
+        }
+
+        /* Таблица */
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 3px 15px rgba(0,0,0,0.08); border-radius: 10px; overflow: hidden; }
+        th { background: #34495e; color: #ecf0f1; padding: 16px 14px; text-align: left; font-weight: 600; }
+        td { padding: 14px; border-bottom: 1px solid #eee; }
+        tr:hover { background: #f8f9fa; }
+        .actions a {
+            color: #2980b9; text-decoration: none; margin-right: 14px; font-weight: 600;
+            transition: color 0.2s;
+        }
+        .actions a:hover { color: #1a6ca8; text-decoration: underline; }
+
+        /* Модальное окно */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.55);
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background: white; padding: 28px; border-radius: 12px; width: 100%; max-width: 520px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative; animation: modalFadeIn 0.3s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-header { font-size: 21px; font-weight: 600; margin-bottom: 18px; color: #2c3e50; }
+        .modal-body input {
+            width: 100%; padding: 12px 14px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px;
+            font-size: 16px; transition: border 0.2s;
+        }
+        .modal-body input:focus {
+            outline: none; border-color: #3498db; box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+        }
+        .modal-footer { margin-top: 22px; text-align: right; }
+        .modal-footer button {
+            padding: 11px 22px; margin-left: 12px; border: none; border-radius: 6px;
+            cursor: pointer; font-size: 16px; font-weight: 600; transition: background 0.2s;
+        }
+        .btn-save { background: #27ae60; color: white; }
+        .btn-save:hover { background: #219653; }
+        .btn-cancel { background: #95a5a6; color: white; }
+        .btn-cancel:hover { background: #7f8c8d; }
+        .close {
+            position: absolute; top: 14px; right: 18px; font-size: 28px; cursor: pointer;
+            color: #aaa; font-weight: bold; transition: color 0.2s;
+        }
+        .close:hover { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Клиенты санатория</h1>
+
+    <!-- ОШИБКА ПРИ ДОБАВЛЕНИИ -->
+    <c:if test="${not empty addError}">
+        <div class="error">${addError}</div>
+    </c:if>
+
+    <!-- ОШИБКА ПРИ УДАЛЕНИИ -->
+    <c:if test="${not empty deleteError}">
+        <div class="error">${deleteError}</div>
+    </c:if>
+
+    <!-- ФОРМА ДОБАВЛЕНИЯ -->
+    <form method="post" action="clients" class="add-form">
+        <input type="hidden" name="action" value="save">
+        <input type="text" name="fullName" placeholder="ФИО" required
+               value="${tempAddClient != null ? tempAddClient.fullName : ''}">
+        <input type="date" name="birthDate"
+               value="${tempAddClient != null && tempAddClient.birthDate != null ? tempAddClient.birthDate.toLocalDate() : ''}">
+        <input type="text" name="phone" placeholder="Телефон" required
+               value="${tempAddClient != null ? tempAddClient.phone : ''}">
+        <input type="email" name="email" placeholder="Email"
+               value="${tempAddClient != null ? tempAddClient.email : ''}">
+        <button type="submit">Добавить клиента</button>
+    </form>
+
+    <!-- СПИСОК КЛИЕНТОВ -->
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>ФИО</th>
+            <th>Дата рождения</th>
+            <th>Телефон</th>
+            <th>Email</th>
+            <th>Действия</th>
+        </tr>
+        <c:forEach var="c" items="${clients}">
+            <tr>
+                <td>${c.clientId}</td>
+                <td>${c.fullName}</td>
+                <td>${c.birthDate != null ? c.birthDate.toLocalDate() : '—'}</td>
+                <td>${c.phone}</td>
+                <td>${c.email}</td>
+                <td class="actions">
+                    <a href="#" onclick="openEditModal(${c.clientId}, '${c.fullName}', 
+                        '${c.birthDate != null ? c.birthDate.toLocalDate() : ''}', 
+                        '${c.phone}', '${c.email}'); return false;">Изменить</a>
+                    <a href="clients?action=delete&id=${c.clientId}"
+                       onclick="return confirm('Удалить клиента ${c.fullName}?')">Удалить</a>
+                </td>
+            </tr>
+        </c:forEach>
+    </table>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ДЛЯ РЕДАКТИРОВАНИЯ -->
+<div id="editModal" class="modal" style="display: ${showEditModal == true ? 'flex' : 'none'};">
+    <div class="modal-content">
+        <span class="close" onclick="closeEditModal()">×</span>
+        <div class="modal-header">Редактирование клиента</div>
+
+        <!-- ОШИБКА В МОДАЛКЕ -->
+        <c:if test="${not empty modalError}">
+            <p style="color: #c0392b; background: #fdf2f2; padding: 12px; border-radius: 6px; margin: 12px 0; border: 1px solid #f5c6cb;">
+                ${modalError}
+            </p>
+        </c:if>
+
+        <form method="post" action="clients" id="editForm">
+            <input type="hidden" name="action" value="save">
+            <input type="hidden" name="id" id="editId" value="${client.clientId}">
+            <div class="modal-body">
+                <input type="text" name="fullName" id="editFullName" placeholder="ФИО"
+                       value="${client.fullName}" required>
+                <input type="date" name="birthDate" id="editBirthDate"
+                       value="${client.birthDate != null ? client.birthDate.toLocalDate() : ''}">
+                <input type="text" name="phone" id="editPhone" placeholder="Телефон"
+                       value="${client.phone}" required>
+                <input type="email" name="email" id="editEmail" placeholder="Email"
+                       value="${client.email}">
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn-save">Сохранить</button>
+                <button type="button" class="btn-cancel" onclick="closeEditModal()">Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(id, fullName, birthDate, phone, email) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editFullName').value = fullName;
+        document.getElementById('editBirthDate').value = birthDate;
+        document.getElementById('editPhone').value = phone;
+        document.getElementById('editEmail').value = email;
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    // Закрытие по клику вне окна
+    window.onclick = function(event) {
+        const modal = document.getElementById('editModal');
+        if (event.target === modal) {
+            closeEditModal();
+        }
+    }
+
+    // Автооткрытие при ошибке
+    <c:if test="${showEditModal == true}">
+        window.onload = function() {
+            document.getElementById('editModal').style.display = 'flex';
+        };
+    </c:if>
+</script>
+</body>
+</html>

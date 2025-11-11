@@ -1,16 +1,15 @@
-// servlets/ClientServlet.java
 package servlets;
 
 import entities.Client;
 import services.ClientService;
+import implementations.*;
 import orm.EntityManagerFactory;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.*;
 import java.io.IOException;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -20,35 +19,10 @@ public class ClientServlet extends HttpServlet {
     private ClientService clientService;
 
     @Override
-    public void init() {
-        var clientRepo = new implementations.ClientRepositoryImpl();
-        var bookingRepo = new implementations.BookingRepositoryImpl();
+    public void init() throws ServletException {
+        var clientRepo = new ClientRepositoryImpl();
+        var bookingRepo = new BookingRepositoryImpl();
         clientService = new ClientService(clientRepo, bookingRepo);
-    }
-
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-
-        String action = req.getParameter("action");
-        if ("edit".equals(action)) {
-            int id = Integer.parseInt(req.getParameter("id"));
-            Client client = clientService.findById(id);
-            req.setAttribute("client", client);
-            req.getRequestDispatcher("/WEB-INF/views/client/form.jsp").forward(req, resp);
-        } else if ("delete".equals(action)) {
-            int id = Integer.parseInt(req.getParameter("id"));
-            try {
-                clientService.deleteById(id);
-            } catch (Exception e) {
-                req.setAttribute("error", e.getMessage());
-            }
-            resp.sendRedirect("clients");
-        } else {
-            List<Client> clients = clientService.findAll();
-            req.setAttribute("clients", clients);
-            req.getRequestDispatcher("/WEB-INF/views/client/list.jsp").forward(req, resp);
-        }
     }
 
     @Override
@@ -56,32 +30,99 @@ public class ClientServlet extends HttpServlet {
             throws ServletException, IOException {
 
         req.setCharacterEncoding("UTF-8");
-
         String action = req.getParameter("action");
+
         if ("save".equals(action)) {
             String fullName = req.getParameter("fullName");
             String birthDateStr = req.getParameter("birthDate");
             String phone = req.getParameter("phone");
             String email = req.getParameter("email");
+            String idParam = req.getParameter("id");
 
-            LocalDate birthDate = birthDateStr != null && !birthDateStr.isEmpty()
+            LocalDate localDate = (birthDateStr != null && !birthDateStr.isEmpty())
                     ? LocalDate.parse(birthDateStr) : null;
+            Date sqlDate = localDate != null ? Date.valueOf(localDate) : null;
+
+            // Создаём объект для возврата в форму
+            Client tempClient = new Client();
+            tempClient.setFullName(fullName);
+            tempClient.setBirthDate(sqlDate);
+            tempClient.setPhone(phone);
+            tempClient.setEmail(email);
 
             try {
-                Integer id = req.getParameter("id") != null && !req.getParameter("id").isEmpty()
-                        ? Integer.valueOf(req.getParameter("id")) : null;
-
-                if (id == null) {
-                    clientService.addClient(fullName, birthDate, phone, email);
+                if (idParam == null || idParam.isEmpty()) {
+                    // === ДОБАВЛЕНИЕ ===
+                    clientService.addClient(fullName, localDate, phone, email);
+                    resp.sendRedirect("clients");
+                    return;
                 } else {
-                    clientService.updateClient(id, fullName, birthDate, phone, email);
+                    // === РЕДАКТИРОВАНИЕ ===
+                    int id = Integer.parseInt(idParam);
+                    tempClient.setClientId(id);
+                    clientService.updateClient(id, fullName, localDate, phone, email);
+                    resp.sendRedirect("clients");
+                    return;
                 }
-                resp.sendRedirect("clients");
             } catch (Exception e) {
-                req.setAttribute("error", e.getMessage());
-                req.setAttribute("client", new Client());
-                req.getRequestDispatcher("/WEB-INF/views/client/form.jsp").forward(req, resp);
+                // === ОШИБКА ===
+                if (idParam == null || idParam.isEmpty()) {
+                    // Ошибка при ДОБАВЛЕНИИ → показываем вверху
+                    req.setAttribute("addError", e.getMessage());
+                    req.setAttribute("tempAddClient", tempClient); // Сохраняем данные
+                } else {
+                    // Ошибка при РЕДАКТИРОВАНИИ → в модалке
+                    tempClient.setClientId(Integer.parseInt(idParam));
+                    req.setAttribute("client", tempClient);
+                    req.setAttribute("modalError", e.getMessage());
+                    req.setAttribute("showEditModal", true);
+                }
             }
         }
+
+        loadClientsAndForward(req, resp);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        String action = req.getParameter("action");
+
+        if ("delete".equals(action)) {
+            String idParam = req.getParameter("id");
+            if (idParam != null && !idParam.isEmpty()) {
+                try {
+                    int id = Integer.parseInt(idParam);
+                    clientService.deleteById(id);
+                } catch (Exception e) {
+                    req.setAttribute("deleteError", "Нельзя удалить: клиент используется в бронированиях.");
+                }
+            }
+            resp.sendRedirect("clients");
+            return;
+        }
+
+        if ("edit".equals(action)) {
+            String idParam = req.getParameter("id");
+            if (idParam != null && !idParam.isEmpty()) {
+                try {
+                    int id = Integer.parseInt(idParam);
+                    Client client = clientService.findById(id);
+                    req.setAttribute("client", client);
+                    req.setAttribute("showEditModal", true);
+                } catch (Exception e) {
+                    req.setAttribute("error", "Клиент не найден.");
+                }
+            }
+        }
+
+        loadClientsAndForward(req, resp);
+    }
+
+    private void loadClientsAndForward(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        req.setAttribute("clients", clientService.findAll());
+        req.getRequestDispatcher("/WEB-INF/views/clients.jsp").forward(req, resp);
     }
 }
