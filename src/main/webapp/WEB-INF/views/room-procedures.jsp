@@ -103,6 +103,29 @@
             transition: color 0.2s;
         }
         .toast-close:hover { color: #fff; }
+        
+        .pagination {
+            margin-top: 30px; text-align: center; font-size: 16px;
+            display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
+        .pagination a, .pagination span {
+            padding: 8px 14px; border-radius: 6px; text-decoration: none; transition: all 0.2s;
+        }
+        .pagination a {
+            background: #3498db; color: white;
+        }
+        .pagination a:hover { background: #2980b9; }
+        .pagination span {
+            background: #ecf0f1; color: #95a5a6; cursor: not-allowed;
+        }
+        .pagination input[type="number"] {
+            width: 60px; padding: 6px 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; text-align: center;
+        }
+        .pagination button {
+            padding: 6px 12px; background: #27ae60; color: white; border: none; border-radius: 4px;
+            font-size: 14px; cursor: pointer;
+        }
+        .pagination button:hover { background: #219653; }
     </style>
 </head>
 <body>
@@ -156,26 +179,68 @@
         </c:forEach>
     </table>
     
-    <!-- ПАГИНАЦИЯ -->
-	<div class="pagination" style="margin-top: 30px; text-align: center; font-size: 16px;">
-	    <c:if test="${pagination.hasPrevious}">
-	        <a href="?page=${currentPage - 1}&size=${pageSize}" style="margin: 0 8px; color: #3498db; text-decoration: none;">Предыдущая</a>
-	    </c:if>
+<!-- ПАГИНАЦИЯ — РАБОЧАЯ ВЕРСИЯ -->
+	<div class="pagination">
+	    <!-- Кнопка: Первая -->
+	    <c:choose>
+	        <c:when test="${currentPage == 1 || pagination.totalPages <= 1}">
+	            <span>« Первая</span>
+	        </c:when>
+	        <c:otherwise>
+	            <a href="?page=1&size=${pageSize}">« Первая</a>
+	        </c:otherwise>
+	    </c:choose>
 	
-	    <c:forEach var="i" begin="1" end="${pagination.totalPages}">
-	        <c:choose>
-	            <c:when test="${i == currentPage}">
-	                <strong style="margin: 0 6px; color: #2c3e50;">${i}</strong>
-	            </c:when>
-	            <c:otherwise>
-	                <a href="?page=${i}&size=${pageSize}" style="margin: 0 6px; color: #3498db; text-decoration: none;">${i}</a>
-	            </c:otherwise>
-	        </c:choose>
-	    </c:forEach>
+	    <!-- Кнопка: Предыдущая -->
+	    <c:choose>
+	        <c:when test="${pagination.hasPrevious}">
+	            <a href="?page=${currentPage - 1}&size=${pageSize}">‹ Предыдущая</a>
+	        </c:when>
+	        <c:otherwise>
+	            <span>‹ Предыдущая</span>
+	        </c:otherwise>
+	    </c:choose>
 	
-	    <c:if test="${pagination.hasNext}">
-	        <a href="?page=${currentPage + 1}&size=${pageSize}" style="margin: 0 8px; color: #3498db; text-decoration: none;">Следующая</a>
-	    </c:if>
+	    <!-- Текущая страница -->
+	    <span style="color: #2c3e50; margin: 0 10px;">
+	        Страница <strong>${currentPage}</strong> из <strong>${pagination.totalPages}</strong>
+	    </span>
+	
+	    <!-- Поле ввода + кнопка -->
+	    <div style="display: inline-flex; align-items: center; gap: 6px;">
+	        <input type="number"
+	               id="pageInput"
+	               min="1"
+	               max="${pagination.totalPages}"
+	               placeholder="№"
+	               style="width: 60px; padding: 6px 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; text-align: center;"
+	               onkeypress="if(event.key==='Enter') goToPage(${pagination.totalPages})">
+	        <button type="button"
+	                onclick="goToPage(${pagination.totalPages})"
+	                style="padding: 6px 12px; background: #27ae60; color: white; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;">
+	            Перейти
+	        </button>
+	    </div>
+	
+	    <!-- Кнопка: Следующая -->
+	    <c:choose>
+	        <c:when test="${pagination.hasNext}">
+	            <a href="?page=${currentPage + 1}&size=${pageSize}">Следующая ›</a>
+	        </c:when>
+	        <c:otherwise>
+	            <span>Следующая ›</span>
+	        </c:otherwise>
+	    </c:choose>
+	
+	    <!-- Кнопка: Последняя -->
+	    <c:choose>
+	        <c:when test="${currentPage == pagination.totalPages || pagination.totalPages <= 1}">
+	            <span>Последняя »</span>
+	        </c:when>
+	        <c:otherwise>
+	            <a href="?page=${pagination.totalPages}&size=${pageSize}">Последняя »</a>
+	        </c:otherwise>
+	    </c:choose>
 	</div>
 </div>
 
@@ -252,6 +317,34 @@
     <c:if test="${not empty deleteError}">
         window.onload = function() { showToast("${deleteError}"); };
     </c:if>
+    
+ // === ПАГИНАЦИЯ: ПЕРЕХОД ПО НОМЕРУ СТРАНИЦЫ ===
+    function goToPage(totalPages) {
+        const input = document.getElementById('pageInput');
+        let page = parseInt(input.value, 10);
+
+        if (isNaN(page) || input.value.trim() === '') {
+            input.value = '';
+            return;
+        }
+
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        if (page === ${currentPage}) {
+            input.value = '';
+            return;
+        }
+
+        window.location.href = '?page=' + page + '&size=${pageSize}';
+    }
+
+    // Очистка поля при фокусе
+    const pageInput = document.getElementById('pageInput');
+    if (pageInput) {
+        pageInput.addEventListener('focus', function() {
+            this.value = '';
+        });
+    }
 </script>
 </body>
 </html>

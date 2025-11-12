@@ -371,6 +371,34 @@
             this.placeholder = '№';
         }
     });
+    
+ // === ПАГИНАЦИЯ: ПЕРЕХОД ПО НОМЕРУ СТРАНИЦЫ ===
+    function goToPage(totalPages) {
+        const input = document.getElementById('pageInput');
+        let page = parseInt(input.value, 10);
+
+        if (isNaN(page) || input.value.trim() === '') {
+            input.value = '';
+            return;
+        }
+
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        if (page === ${currentPage}) {
+            input.value = '';
+            return;
+        }
+
+        window.location.href = '?page=' + page + '&size=${pageSize}';
+    }
+
+    // Очистка поля при фокусе
+    const pageInput = document.getElementById('pageInput');
+    if (pageInput) {
+        pageInput.addEventListener('focus', function() {
+            this.value = '';
+        });
+    }
 </script>
 </body>
 </html>
