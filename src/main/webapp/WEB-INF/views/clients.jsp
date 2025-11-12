@@ -159,7 +159,7 @@
                         '${c.birthDate != null ? c.birthDate.toLocalDate() : ''}', 
                         '${c.phone}', '${c.email}'); return false;">Изменить</a>
                     <a href="clients?action=delete&id=${c.clientId}"
-                       onclick="return true;">Удалить</a>
+   						onclick="return confirm('Удалить клиента?');">Удалить</a>
                 </td>
             </tr>
         </c:forEach>
