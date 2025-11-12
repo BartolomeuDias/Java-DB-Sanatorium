@@ -19,7 +19,9 @@ import java.time.LocalDate;
 @WebServlet("/bookings")
 public class BookingServlet extends HttpServlet {
 
-    private BookingService bookingService;
+	private static final long serialVersionUID = 1L;
+	
+	private BookingService bookingService;
     private ClientService clientService;
     private HotelRoomService hotelRoomService;
 

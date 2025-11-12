@@ -14,6 +14,8 @@ import java.io.IOException;
 @WebServlet("/hotel-rooms")
 public class HotelRoomServlet extends HttpServlet {
 
+	private static final long serialVersionUID = 1L;
+	
     private HotelRoomService hotelRoomService;
 
     @Override

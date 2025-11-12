@@ -16,6 +16,8 @@ import java.time.LocalDate;
 @WebServlet("/clients")
 public class ClientServlet extends HttpServlet {
 
+	private static final long serialVersionUID = 1L;
+	
     private ClientService clientService;
 
     @Override

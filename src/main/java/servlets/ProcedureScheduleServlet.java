@@ -25,6 +25,8 @@ import java.time.LocalDateTime;
 @WebServlet("/procedure-schedule")
 public class ProcedureScheduleServlet extends HttpServlet {
 
+	private static final long serialVersionUID = 1L;
+	
     private ProcedureScheduleService scheduleService;
     private StaffService staffService;
     private RoomProcedureService roomProcedureService;

@@ -15,6 +15,8 @@ import java.math.BigDecimal;
 @WebServlet("/procedures")
 public class ProcedureServlet extends HttpServlet {
 
+	private static final long serialVersionUID = 1L;
+	
     private ProcedureService procedureService;
 
     @Override

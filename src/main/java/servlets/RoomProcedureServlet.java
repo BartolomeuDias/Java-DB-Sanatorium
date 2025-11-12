@@ -14,6 +14,8 @@ import java.io.IOException;
 @WebServlet("/room-procedures")
 public class RoomProcedureServlet extends HttpServlet {
 
+	private static final long serialVersionUID = 1L;
+	
     private RoomProcedureService roomProcedureService;
 
     @Override

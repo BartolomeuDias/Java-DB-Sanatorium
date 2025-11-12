@@ -14,6 +14,8 @@ import java.io.IOException;
 @WebServlet("/staff")
 public class StaffServlet extends HttpServlet {
 
+	private static final long serialVersionUID = 1L;
+	
     private StaffService staffService;
 
     @Override
