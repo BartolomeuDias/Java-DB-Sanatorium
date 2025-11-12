@@ -6,6 +6,10 @@
     <meta charset="UTF-8">
     <title>Клиенты санатория</title>
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/css/styles.css">
+	
+   	<script src="${pageContext.request.contextPath}/js/common.js"></script>
+    <script src="${pageContext.request.contextPath}/js/pagination.js"></script>
+    <script src="${pageContext.request.contextPath}/js/modal.js"></script>
 </head>
 <body>
 <div class="container">
@@ -58,7 +62,7 @@
                 <td>${c.phone}</td>
                 <td>${c.email}</td>
                 <td class="actions">
-                    <a href="#" onclick="openEditModal(${c.clientId}, '${c.fullName}', 
+                    <a href="#" onclick="openEditModalClient(${c.clientId}, '${c.fullName}', 
                         '${c.birthDate != null ? c.birthDate.toLocalDate() : ''}', 
                         '${c.phone}', '${c.email}'); return false;">Изменить</a>
                     <a href="clients?action=delete&id=${c.clientId}"
@@ -175,37 +179,6 @@
 </div>
 
 <script>
-    // === МОДАЛЬНЫЕ ОКНА И ТОСТЫ (оставь как есть) ===
-    function openEditModal(id, fullName, birthDate, phone, email) {
-        document.getElementById('editId').value = id;
-        document.getElementById('editFullName').value = fullName;
-        document.getElementById('editBirthDate').value = birthDate;
-        document.getElementById('editPhone').value = phone;
-        document.getElementById('editEmail').value = email;
-        document.getElementById('editModal').style.display = 'flex';
-    }
-
-    function closeEditModal() {
-        document.getElementById('editModal').style.display = 'none';
-    }
-
-    window.onclick = function(event) {
-        const modal = document.getElementById('editModal');
-        if (event.target === modal) closeEditModal();
-    }
-
-    function showToast(message) {
-        const toast = document.getElementById('toast');
-        const msg = document.getElementById('toastMessage');
-        msg.textContent = message;
-        toast.style.display = 'block';
-        setTimeout(() => { if (toast.style.display === 'block') closeToast(); }, 4000);
-    }
-
-    function closeToast() {
-        document.getElementById('toast').style.display = 'none';
-    }
-
     <c:if test="${showEditModal == true}">
         window.onload = function() { document.getElementById('editModal').style.display = 'flex'; };
     </c:if>
@@ -213,71 +186,6 @@
     <c:if test="${not empty deleteError}">
         window.onload = function() { showToast("${deleteError}"); };
     </c:if>
-
-    // === ПАГИНАЦИЯ: ПЕРЕХОД ПО НОМЕРУ СТРАНИЦЫ ===
-    function goToPage(totalPages) {
-        const input = document.getElementById('pageInput');
-        let page = parseInt(input.value, 10);
-
-        // Если пусто — не делаем ничего
-        if (isNaN(page) || input.value.trim() === '') {
-            input.value = '';
-            return;
-        }
-
-        // Ограничиваем диапазон
-        if (page < 1) page = 1;
-        if (page > totalPages) page = totalPages;
-
-        // Если та же страница — не переходим
-        if (page === ${currentPage}) {
-            input.value = '';
-            return;
-        }
-
-        // Переход
-        window.location.href = '?page=' + page + '&size=${pageSize}';
-    }
-
-    // Очистка поля при фокусе
-    document.getElementById('pageInput').addEventListener('focus', function() {
-        this.value = '';
-    });
-
-    // При потере фокуса — ничего не возвращаем
-    document.getElementById('pageInput').addEventListener('blur', function() {
-        if (this.value.trim() === '') {
-            this.placeholder = '№';
-        }
-    });
-    
- // === ПАГИНАЦИЯ: ПЕРЕХОД ПО НОМЕРУ СТРАНИЦЫ ===
-    function goToPage(totalPages) {
-        const input = document.getElementById('pageInput');
-        let page = parseInt(input.value, 10);
-
-        if (isNaN(page) || input.value.trim() === '') {
-            input.value = '';
-            return;
-        }
-
-        if (page < 1) page = 1;
-        if (page > totalPages) page = totalPages;
-        if (page === ${currentPage}) {
-            input.value = '';
-            return;
-        }
-
-        window.location.href = '?page=' + page + '&size=${pageSize}';
-    }
-
-    // Очистка поля при фокусе
-    const pageInput = document.getElementById('pageInput');
-    if (pageInput) {
-        pageInput.addEventListener('focus', function() {
-            this.value = '';
-        });
-    }
 </script>
 </body>
 </html>

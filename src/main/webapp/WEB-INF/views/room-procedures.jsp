@@ -6,6 +6,10 @@
     <meta charset="UTF-8">
     <title>Комнаты для процедур</title>
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/css/styles.css">
+	
+   	<script src="${pageContext.request.contextPath}/js/common.js"></script>
+    <script src="${pageContext.request.contextPath}/js/pagination.js"></script>
+    <script src="${pageContext.request.contextPath}/js/modal.js"></script>
 </head>
 <body>
 <div class="container">
@@ -50,7 +54,7 @@
                 <td>${r.roomNumber}</td>
                 <td>${r.capacity}</td>
                 <td class="actions">
-                    <a href="#" onclick="openEditModal(${r.roomId}, '${r.roomNumber}', ${r.capacity}); return false;">Изменить</a>
+                    <a href="#" onclick="openEditModalRoomProcedure(${r.roomId}, '${r.roomNumber}', ${r.capacity}); return false;">Изменить</a>
                     <a href="room-procedures?action=delete&id=${r.roomId}"
                        onclick="return confirm('Удалить комнату для процедур?');">Удалить</a>
                 </td>
@@ -161,34 +165,6 @@
 </div>
 
 <script>
-    function openEditModal(id, roomNumber, capacity) {
-        document.getElementById('editId').value = id;
-        document.getElementById('editRoomNumber').value = roomNumber;
-        document.getElementById('editCapacity').value = capacity;
-        document.getElementById('editModal').style.display = 'flex';
-    }
-
-    function closeEditModal() {
-        document.getElementById('editModal').style.display = 'none';
-    }
-
-    window.onclick = function(event) {
-        const modal = document.getElementById('editModal');
-        if (event.target === modal) closeEditModal();
-    }
-
-    function showToast(message) {
-        const toast = document.getElementById('toast');
-        const msg = document.getElementById('toastMessage');
-        msg.textContent = message;
-        toast.style.display = 'block';
-        setTimeout(() => { if (toast.style.display === 'block') closeToast(); }, 4000);
-    }
-
-    function closeToast() {
-        document.getElementById('toast').style.display = 'none';
-    }
-
     <c:if test="${showEditModal == true}">
         window.onload = function() { document.getElementById('editModal').style.display = 'flex'; };
     </c:if>
@@ -196,34 +172,6 @@
     <c:if test="${not empty deleteError}">
         window.onload = function() { showToast("${deleteError}"); };
     </c:if>
-    
- // === ПАГИНАЦИЯ: ПЕРЕХОД ПО НОМЕРУ СТРАНИЦЫ ===
-    function goToPage(totalPages) {
-        const input = document.getElementById('pageInput');
-        let page = parseInt(input.value, 10);
-
-        if (isNaN(page) || input.value.trim() === '') {
-            input.value = '';
-            return;
-        }
-
-        if (page < 1) page = 1;
-        if (page > totalPages) page = totalPages;
-        if (page === ${currentPage}) {
-            input.value = '';
-            return;
-        }
-
-        window.location.href = '?page=' + page + '&size=${pageSize}';
-    }
-
-    // Очистка поля при фокусе
-    const pageInput = document.getElementById('pageInput');
-    if (pageInput) {
-        pageInput.addEventListener('focus', function() {
-            this.value = '';
-        });
-    }
 </script>
 </body>
 </html>
