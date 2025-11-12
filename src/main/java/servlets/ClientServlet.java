@@ -52,6 +52,10 @@ public class ClientServlet extends HttpServlet {
             tempClient.setBirthDate(sqlDate);
             tempClient.setPhone(phone);
             tempClient.setEmail(email);
+            
+            if (email != null && email.trim().isEmpty()) {
+                email = null;
+            }
 
             try {
                 if (idParam == null || idParam.isEmpty()) {
