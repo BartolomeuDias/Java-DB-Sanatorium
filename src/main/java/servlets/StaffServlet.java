@@ -1,11 +1,8 @@
 package servlets;
 
-import entities.RoomProcedure;
 import entities.Staff;
 import services.StaffService;
 import implementations.*;
-import orm.EntityManagerFactory;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -111,12 +108,6 @@ public class StaffServlet extends HttpServlet {
         loadStaffWithPagination(req, resp);
     }
 
-    private void loadStaffAndForward(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        req.setAttribute("staffList", staffService.findAll());
-        req.getRequestDispatcher("/WEB-INF/views/staff.jsp").forward(req, resp);
-    }
-    
     private void loadStaffWithPagination(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 

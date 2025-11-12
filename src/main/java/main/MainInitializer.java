@@ -22,15 +22,13 @@ public class MainInitializer implements ServletContextListener {
             EntityManagerFactory.initJdbc(url, user, pass);
             System.out.println("ORM успешно инициализирован: " + url);
         } catch (Exception e) {
-            // Логируем, но НЕ бросаем дальше
             System.err.println("ОШИБКА ИНИЦИАЛИЗАЦИИ ORM: " + e.getMessage());
             e.printStackTrace();
-            // НЕ бросаем: throw e; — иначе контекст умрёт
         }
     }
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
-        // optional
+
     }
 }

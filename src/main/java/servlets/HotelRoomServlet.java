@@ -1,11 +1,8 @@
 package servlets;
 
-import entities.Booking;
 import entities.HotelRoom;
 import services.HotelRoomService;
 import implementations.*;
-import orm.EntityManagerFactory;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -108,12 +105,6 @@ public class HotelRoomServlet extends HttpServlet {
         loadHotelRoomsWithPagination(req, resp);
     }
 
-    private void loadRoomsAndForward(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        req.setAttribute("rooms", hotelRoomService.findAll());
-        req.getRequestDispatcher("/WEB-INF/views/hotel-rooms.jsp").forward(req, resp);
-    }
-    
     private void loadHotelRoomsWithPagination(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 

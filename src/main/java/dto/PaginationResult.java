@@ -17,7 +17,6 @@ public class PaginationResult<T> {
         this.totalPages = (int) Math.ceil((double) totalItems / pageSize);
     }
 
-    // геттеры
     public List<T> getItems() { return items; }
     public int getTotalItems() { return totalItems; }
     public int getCurrentPage() { return currentPage; }

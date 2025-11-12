@@ -1,11 +1,8 @@
 package servlets;
 
-import entities.ProcedureEntity;
 import entities.RoomProcedure;
 import services.RoomProcedureService;
 import implementations.*;
-import orm.EntityManagerFactory;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -109,12 +106,6 @@ public class RoomProcedureServlet extends HttpServlet {
         loadRoomProceduresWithPagination(req, resp);
     }
 
-    private void loadAndForward(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        req.setAttribute("rooms", roomProcedureService.findAll());
-        req.getRequestDispatcher("/WEB-INF/views/room-procedures.jsp").forward(req, resp);
-    }
-    
     private void loadRoomProceduresWithPagination(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 

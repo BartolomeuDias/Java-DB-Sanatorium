@@ -5,7 +5,6 @@ import entities.Staff;
 import entities.RoomProcedure;
 import entities.ProcedureEntity;
 import entities.Booking;
-import entities.HotelRoom;
 import services.ProcedureScheduleService;
 import services.StaffService;
 import services.RoomProcedureService;
@@ -14,8 +13,6 @@ import services.BookingService;
 import services.ClientService;
 import services.HotelRoomService;
 import implementations.*;
-import orm.EntityManagerFactory;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -73,7 +70,6 @@ public class ProcedureScheduleServlet extends HttpServlet {
                 int bookingId = Integer.parseInt(bookingIdStr);
                 LocalDateTime dateTime = LocalDateTime.parse(dateTimeStr);
 
-                // Загружаем объекты для temp
                 ProcedureEntity proc = procedureService.findById(procedureId);
                 RoomProcedure room = roomProcedureService.findById(roomId);
                 Staff staff = staffService.findById(staffId);
@@ -87,12 +83,10 @@ public class ProcedureScheduleServlet extends HttpServlet {
 
                 try {
                     if (idParam == null || idParam.isEmpty()) {
-                        // === ДОБАВЛЕНИЕ ===
                         scheduleService.addSchedule(procedureId, roomId, staffId, bookingId, dateTime);
                         resp.sendRedirect("procedure-schedule");
                         return;
                     } else {
-                        // === РЕДАКТИРОВАНИЕ ===
                         int id = Integer.parseInt(idParam);
                         tempSched.setScheduleId(id);
                         scheduleService.updateSchedule(id, procedureId, roomId, staffId, bookingId, dateTime);
@@ -156,16 +150,6 @@ public class ProcedureScheduleServlet extends HttpServlet {
         loadProcedureSchedulesWithPagination(req, resp);
     }
 
-    private void loadAndForward(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        req.setAttribute("schedules", scheduleService.findAll());
-        req.setAttribute("staffList", staffService.findAll());
-        req.setAttribute("rooms", roomProcedureService.findAll());
-        req.setAttribute("procedures", procedureService.findAll());
-        req.setAttribute("bookings", bookingService.findAll());
-        req.getRequestDispatcher("/WEB-INF/views/procedure-schedule.jsp").forward(req, resp);
-    }
-    
     private void loadProcedureSchedulesWithPagination(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 

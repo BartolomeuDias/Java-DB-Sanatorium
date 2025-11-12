@@ -3,8 +3,6 @@ package servlets;
 import entities.Client;
 import services.ClientService;
 import implementations.*;
-import orm.EntityManagerFactory;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -14,7 +12,6 @@ import dto.PaginationResult;
 import java.io.IOException;
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.List;
 
 @WebServlet("/clients")
 public class ClientServlet extends HttpServlet {
@@ -46,7 +43,6 @@ public class ClientServlet extends HttpServlet {
                     ? LocalDate.parse(birthDateStr) : null;
             Date sqlDate = localDate != null ? Date.valueOf(localDate) : null;
 
-            // Создаём объект для возврата в форму
             Client tempClient = new Client();
             tempClient.setFullName(fullName);
             tempClient.setBirthDate(sqlDate);
@@ -59,12 +55,10 @@ public class ClientServlet extends HttpServlet {
 
             try {
                 if (idParam == null || idParam.isEmpty()) {
-                    // === ДОБАВЛЕНИЕ ===
                     clientService.addClient(fullName, localDate, phone, email);
                     resp.sendRedirect("clients");
                     return;
                 } else {
-                    // === РЕДАКТИРОВАНИЕ ===
                     int id = Integer.parseInt(idParam);
                     tempClient.setClientId(id);
                     clientService.updateClient(id, fullName, localDate, phone, email);
@@ -72,13 +66,10 @@ public class ClientServlet extends HttpServlet {
                     return;
                 }
             } catch (Exception e) {
-                // === ОШИБКА ===
                 if (idParam == null || idParam.isEmpty()) {
-                    // Ошибка при ДОБАВЛЕНИИ → показываем вверху
                     req.setAttribute("addError", e.getMessage());
-                    req.setAttribute("tempAddClient", tempClient); // Сохраняем данные
+                    req.setAttribute("tempAddClient", tempClient); 
                 } else {
-                    // Ошибка при РЕДАКТИРОВАНИИ → в модалке
                     tempClient.setClientId(Integer.parseInt(idParam));
                     req.setAttribute("client", tempClient);
                     req.setAttribute("modalError", e.getMessage());
@@ -87,7 +78,6 @@ public class ClientServlet extends HttpServlet {
             }
         }
 
-//        loadClientsAndForward(req, resp);
         loadClientsWithPagination(req, resp);
     }
 
@@ -103,11 +93,9 @@ public class ClientServlet extends HttpServlet {
                 try {
                     int id = Integer.parseInt(idParam);
                     clientService.deleteById(id);
-                    // Успешно — redirect
                     resp.sendRedirect("clients");
                     return;
                 } catch (Exception e) {
-                    // ОШИБКА — НЕ redirect, а forward!
                     req.setAttribute("deleteError", e.getMessage());
                 }
             }
@@ -127,17 +115,9 @@ public class ClientServlet extends HttpServlet {
             }
         }
 
-        // ВСЕГДА forward — чтобы сохранить атрибуты
-//        loadClientsAndForward(req, resp);
         loadClientsWithPagination(req, resp);
     }
 
-    private void loadClientsAndForward(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        req.setAttribute("clients", clientService.findAll());
-        req.getRequestDispatcher("/WEB-INF/views/clients.jsp").forward(req, resp);
-    }
-    
     private void loadClientsWithPagination(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 

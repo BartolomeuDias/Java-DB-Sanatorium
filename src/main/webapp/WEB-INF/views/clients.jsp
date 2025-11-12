@@ -25,12 +25,10 @@
     
     <h1>Клиенты санатория</h1>
 
-    <!-- ОШИБКА ПРИ ДОБАВЛЕНИИ -->
     <c:if test="${not empty addError}">
         <div class="error">${addError}</div>
     </c:if>
 
-    <!-- ФОРМА ДОБАВЛЕНИЯ -->
     <form method="post" action="clients" class="add-form">
         <input type="hidden" name="action" value="save">
         <input type="text" name="fullName" placeholder="ФИО" required
@@ -44,7 +42,6 @@
         <button type="submit">Добавить клиента</button>
     </form>
 
-    <!-- СПИСОК КЛИЕНТОВ -->
     <table>
         <tr>
             <th>ID</th>
@@ -72,9 +69,7 @@
         </c:forEach>
     </table>
     
-    <!-- ПАГИНАЦИЯ — РАБОЧАЯ ВЕРСИЯ -->
 	<div class="pagination">
-	    <!-- Кнопка: Первая -->
 	    <c:choose>
 	        <c:when test="${currentPage == 1 || pagination.totalPages <= 1}">
 	            <span>« Первая</span>
@@ -84,7 +79,6 @@
 	        </c:otherwise>
 	    </c:choose>
 	
-	    <!-- Кнопка: Предыдущая -->
 	    <c:choose>
 	        <c:when test="${pagination.hasPrevious}">
 	            <a href="?page=${currentPage - 1}&size=${pageSize}">‹ Предыдущая</a>
@@ -94,12 +88,10 @@
 	        </c:otherwise>
 	    </c:choose>
 	
-	    <!-- Текущая страница -->
 	    <span style="color: #2c3e50; margin: 0 10px;">
 	        Страница <strong>${currentPage}</strong> из <strong>${pagination.totalPages}</strong>
 	    </span>
 	
-	    <!-- Поле ввода + кнопка -->
 	    <div style="display: inline-flex; align-items: center; gap: 6px;">
 	        <input type="number"
 	               id="pageInput"
@@ -115,7 +107,6 @@
 	        </button>
 	    </div>
 	
-	    <!-- Кнопка: Следующая -->
 	    <c:choose>
 	        <c:when test="${pagination.hasNext}">
 	            <a href="?page=${currentPage + 1}&size=${pageSize}">Следующая ›</a>
@@ -125,7 +116,6 @@
 	        </c:otherwise>
 	    </c:choose>
 	
-	    <!-- Кнопка: Последняя -->
 	    <c:choose>
 	        <c:when test="${currentPage == pagination.totalPages || pagination.totalPages <= 1}">
 	            <span>Последняя »</span>
@@ -137,7 +127,6 @@
 	</div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->
 <div id="editModal" class="modal" style="display: ${showEditModal == true ? 'flex' : 'none'};">
     <div class="modal-content">
         <span class="close" onclick="closeEditModal()">×</span>
@@ -170,7 +159,6 @@
     </div>
 </div>
 
-<!-- ТОСТ-УВЕДОМЛЕНИЕ -->
 <div id="toast" class="toast" style="display: none;">
     <div class="toast-content">
         <span id="toastMessage"></span>

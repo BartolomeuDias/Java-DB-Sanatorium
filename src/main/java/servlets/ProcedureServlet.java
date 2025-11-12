@@ -1,11 +1,8 @@
 package servlets;
 
-import entities.HotelRoom;
 import entities.ProcedureEntity;
 import services.ProcedureService;
 import implementations.*;
-import orm.EntityManagerFactory;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -50,12 +47,10 @@ public class ProcedureServlet extends HttpServlet {
                 BigDecimal price = new BigDecimal(priceStr);
 
                 if (idParam == null || idParam.isEmpty()) {
-                    // === ДОБАВЛЕНИЕ ===
                     procedureService.addProcedure(name, duration, price);
                     resp.sendRedirect("procedures");
                     return;
                 } else {
-                    // === РЕДАКТИРОВАНИЕ ===
                     int id = Integer.parseInt(idParam);
                     tempProc.setProcedureId(id);
                     procedureService.updateProcedure(id, name, duration, price);
@@ -115,12 +110,6 @@ public class ProcedureServlet extends HttpServlet {
         loadProceduresWithPagination(req, resp);
     }
 
-    private void loadProceduresAndForward(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        req.setAttribute("procedures", procedureService.findAll());
-        req.getRequestDispatcher("/WEB-INF/views/procedures.jsp").forward(req, resp);
-    }
-    
     private void loadProceduresWithPagination(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 

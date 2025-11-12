@@ -7,8 +7,6 @@ import services.BookingService;
 import services.ClientService;
 import services.HotelRoomService;
 import implementations.*;
-import orm.EntityManagerFactory;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -17,7 +15,6 @@ import dto.PaginationResult;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.List;
 
 @WebServlet("/bookings")
 public class BookingServlet extends HttpServlet {
@@ -52,7 +49,6 @@ public class BookingServlet extends HttpServlet {
             String dateOutStr = req.getParameter("dateOut");
             String idParam = req.getParameter("id");
 
-            // Временный объект для возврата в форму
             Booking tempBooking = new Booking();
             try {
                 int clientId = Integer.parseInt(clientIdStr);
@@ -69,12 +65,10 @@ public class BookingServlet extends HttpServlet {
 
                 try {
                     if (idParam == null || idParam.isEmpty()) {
-                        // === ДОБАВЛЕНИЕ ===
                         bookingService.addBooking(clientId, hotelRoomId, dateIn, dateOut);
                         resp.sendRedirect("bookings");
                         return;
                     } else {
-                        // === РЕДАКТИРОВАНИЕ ===
                         int id = Integer.parseInt(idParam);
                         bookingService.updateBooking(id, clientId, hotelRoomId, dateIn, dateOut);
                         resp.sendRedirect("bookings");
@@ -96,7 +90,6 @@ public class BookingServlet extends HttpServlet {
                 req.setAttribute("tempAddBooking", tempBooking);
             }
         }
-//        loadBookingsAndForward(req, resp);
         loadBookingsWithPagination(req, resp);
     }
 
@@ -133,18 +126,9 @@ public class BookingServlet extends HttpServlet {
                 }
             }
         }
-//        loadBookingsAndForward(req, resp);
         loadBookingsWithPagination(req, resp);
     }
 
-    private void loadBookingsAndForward(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        req.setAttribute("bookings", bookingService.findAll());
-        req.setAttribute("clients", clientService.findAll());
-        req.setAttribute("rooms", hotelRoomService.findAll());
-        req.getRequestDispatcher("/WEB-INF/views/bookings.jsp").forward(req, resp);
-    }
-    
     private void loadBookingsWithPagination(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 

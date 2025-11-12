@@ -26,16 +26,13 @@
 
     <h1>Расписание процедур</h1>
 
-    <!-- ОШИБКА ПРИ ДОБАВЛЕНИИ -->
     <c:if test="${not empty addError}">
         <div class="error">${addError}</div>
     </c:if>
 
-    <!-- ФОРМА ДОБАВЛЕНИЯ — ВСЁ ПОЛЯ! -->
     <form method="post" action="procedure-schedule" class="add-form">
         <input type="hidden" name="action" value="save">
 
-        <!-- ПРОЦЕДУРА -->
         <select name="procedureId" required>
             <option value="">-- Выберите процедуру --</option>
             <c:forEach var="p" items="${procedures}">
@@ -46,7 +43,6 @@
             </c:forEach>
         </select>
 
-        <!-- КОМНАТА -->
         <select name="roomProcedureId" required>
             <option value="">-- Выберите комнату --</option>
             <c:forEach var="r" items="${rooms}">
@@ -57,7 +53,6 @@
             </c:forEach>
         </select>
 
-        <!-- СОТРУДНИК -->
         <select name="staffId" required>
             <option value="">-- Выберите сотрудника --</option>
             <c:forEach var="s" items="${staffList}">
@@ -68,7 +63,6 @@
             </c:forEach>
         </select>
 
-        <!-- БРОНИРОВАНИЕ — ОБЯЗАТЕЛЬНО! -->
         <select name="bookingId" required>
             <option value="">-- Выберите бронирование --</option>
             <c:forEach var="b" items="${bookings}">
@@ -79,7 +73,6 @@
             </c:forEach>
         </select>
 
-        <!-- ДАТА И ВРЕМЯ -->
         <input type="datetime-local" name="dateTime" required
                value="${tempAddSchedule != null && tempAddSchedule.dateTime != null ?
                       DateUtils.formatForInput(tempAddSchedule.dateTime) : ''}">
@@ -87,7 +80,6 @@
         <button type="submit">Записать</button>
     </form>
 
-    <!-- СПИСОК РАСПИСАНИЯ -->
     <table>
         <tr>
             <th>ID</th>
@@ -129,9 +121,7 @@
         </c:forEach>
     </table>
     
-	<!-- ПАГИНАЦИЯ — РАБОЧАЯ ВЕРСИЯ -->
 	<div class="pagination">
-	    <!-- Кнопка: Первая -->
 	    <c:choose>
 	        <c:when test="${currentPage == 1 || pagination.totalPages <= 1}">
 	            <span>« Первая</span>
@@ -141,7 +131,6 @@
 	        </c:otherwise>
 	    </c:choose>
 	
-	    <!-- Кнопка: Предыдущая -->
 	    <c:choose>
 	        <c:when test="${pagination.hasPrevious}">
 	            <a href="?page=${currentPage - 1}&size=${pageSize}">‹ Предыдущая</a>
@@ -151,12 +140,10 @@
 	        </c:otherwise>
 	    </c:choose>
 	
-	    <!-- Текущая страница -->
 	    <span style="color: #2c3e50; margin: 0 10px;">
 	        Страница <strong>${currentPage}</strong> из <strong>${pagination.totalPages}</strong>
 	    </span>
 	
-	    <!-- Поле ввода + кнопка -->
 	    <div style="display: inline-flex; align-items: center; gap: 6px;">
 	        <input type="number"
 	               id="pageInput"
@@ -172,7 +159,6 @@
 	        </button>
 	    </div>
 	
-	    <!-- Кнопка: Следующая -->
 	    <c:choose>
 	        <c:when test="${pagination.hasNext}">
 	            <a href="?page=${currentPage + 1}&size=${pageSize}">Следующая ›</a>
@@ -182,7 +168,6 @@
 	        </c:otherwise>
 	    </c:choose>
 	
-	    <!-- Кнопка: Последняя -->
 	    <c:choose>
 	        <c:when test="${currentPage == pagination.totalPages || pagination.totalPages <= 1}">
 	            <span>Последняя »</span>
@@ -194,7 +179,6 @@
 	</div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->
 <div id="editModal" class="modal" style="display: ${showEditModal == true ? 'flex' : 'none'};">
     <div class="modal-content">
         <span class="close" onclick="closeEditModal()">x</span>
@@ -263,7 +247,6 @@
     </div>
 </div>
 
-<!-- ТОСТ -->
 <div id="toast" class="toast" style="display: none;">
     <div class="toast-content">
         <span id="toastMessage"></span>
