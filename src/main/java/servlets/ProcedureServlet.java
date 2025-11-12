@@ -1,5 +1,6 @@
 package servlets;
 
+import entities.HotelRoom;
 import entities.ProcedureEntity;
 import services.ProcedureService;
 import implementations.*;
@@ -8,6 +9,9 @@ import orm.EntityManagerFactory;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
+
+import dto.PaginationResult;
+
 import java.io.IOException;
 import java.math.BigDecimal;
 
@@ -71,7 +75,7 @@ public class ProcedureServlet extends HttpServlet {
             }
         }
 
-        loadProceduresAndForward(req, resp);
+        loadProceduresWithPagination(req, resp);
     }
 
     @Override
@@ -107,13 +111,34 @@ public class ProcedureServlet extends HttpServlet {
                 }
             }
         }
-
-        loadProceduresAndForward(req, resp);
+        
+        loadProceduresWithPagination(req, resp);
     }
 
     private void loadProceduresAndForward(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setAttribute("procedures", procedureService.findAll());
+        req.getRequestDispatcher("/WEB-INF/views/procedures.jsp").forward(req, resp);
+    }
+    
+    private void loadProceduresWithPagination(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        int page = 1;
+        int size = 10;
+        try {
+            String pageStr = req.getParameter("page");
+            String sizeStr = req.getParameter("size");
+            if (pageStr != null && !pageStr.isEmpty()) page = Math.max(1, Integer.parseInt(pageStr));
+            if (sizeStr != null && !sizeStr.isEmpty()) size = Math.max(1, Integer.parseInt(sizeStr));
+        } catch (Exception ignored) {}
+
+        PaginationResult<ProcedureEntity> pagination = procedureService.findPaginated(page, size);
+
+        req.setAttribute("pagination", pagination);
+        req.setAttribute("currentPage", page);
+        req.setAttribute("pageSize", size);
+
         req.getRequestDispatcher("/WEB-INF/views/procedures.jsp").forward(req, resp);
     }
 }

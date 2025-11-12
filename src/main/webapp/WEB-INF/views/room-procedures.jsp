@@ -142,7 +142,7 @@
             <th>Вместимость</th>
             <th>Действия</th>
         </tr>
-        <c:forEach var="r" items="${rooms}">
+        <c:forEach var="r" items="${pagination.items}">
             <tr>
                 <td>${r.roomId}</td>
                 <td>${r.roomNumber}</td>
@@ -155,6 +155,28 @@
             </tr>
         </c:forEach>
     </table>
+    
+    <!-- ПАГИНАЦИЯ -->
+	<div class="pagination" style="margin-top: 30px; text-align: center; font-size: 16px;">
+	    <c:if test="${pagination.hasPrevious}">
+	        <a href="?page=${currentPage - 1}&size=${pageSize}" style="margin: 0 8px; color: #3498db; text-decoration: none;">Предыдущая</a>
+	    </c:if>
+	
+	    <c:forEach var="i" begin="1" end="${pagination.totalPages}">
+	        <c:choose>
+	            <c:when test="${i == currentPage}">
+	                <strong style="margin: 0 6px; color: #2c3e50;">${i}</strong>
+	            </c:when>
+	            <c:otherwise>
+	                <a href="?page=${i}&size=${pageSize}" style="margin: 0 6px; color: #3498db; text-decoration: none;">${i}</a>
+	            </c:otherwise>
+	        </c:choose>
+	    </c:forEach>
+	
+	    <c:if test="${pagination.hasNext}">
+	        <a href="?page=${currentPage + 1}&size=${pageSize}" style="margin: 0 8px; color: #3498db; text-decoration: none;">Следующая</a>
+	    </c:if>
+	</div>
 </div>
 
 <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->

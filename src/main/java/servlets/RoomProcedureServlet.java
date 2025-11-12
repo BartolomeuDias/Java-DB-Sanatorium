@@ -1,5 +1,6 @@
 package servlets;
 
+import entities.ProcedureEntity;
 import entities.RoomProcedure;
 import services.RoomProcedureService;
 import implementations.*;
@@ -8,6 +9,9 @@ import orm.EntityManagerFactory;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
+
+import dto.PaginationResult;
+
 import java.io.IOException;
 
 @WebServlet("/room-procedures")
@@ -65,7 +69,7 @@ public class RoomProcedureServlet extends HttpServlet {
             }
         }
 
-        loadAndForward(req, resp);
+        loadRoomProceduresWithPagination(req, resp);
     }
 
     @Override
@@ -101,13 +105,34 @@ public class RoomProcedureServlet extends HttpServlet {
                 }
             }
         }
-
-        loadAndForward(req, resp);
+        
+        loadRoomProceduresWithPagination(req, resp);
     }
 
     private void loadAndForward(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setAttribute("rooms", roomProcedureService.findAll());
+        req.getRequestDispatcher("/WEB-INF/views/room-procedures.jsp").forward(req, resp);
+    }
+    
+    private void loadRoomProceduresWithPagination(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        int page = 1;
+        int size = 10;
+        try {
+            String pageStr = req.getParameter("page");
+            String sizeStr = req.getParameter("size");
+            if (pageStr != null && !pageStr.isEmpty()) page = Math.max(1, Integer.parseInt(pageStr));
+            if (sizeStr != null && !sizeStr.isEmpty()) size = Math.max(1, Integer.parseInt(sizeStr));
+        } catch (Exception ignored) {}
+
+        PaginationResult<RoomProcedure> pagination = roomProcedureService.findPaginated(page, size);
+
+        req.setAttribute("pagination", pagination);
+        req.setAttribute("currentPage", page);
+        req.setAttribute("pageSize", size);
+
         req.getRequestDispatcher("/WEB-INF/views/room-procedures.jsp").forward(req, resp);
     }
 }

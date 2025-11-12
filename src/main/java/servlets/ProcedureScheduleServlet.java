@@ -5,6 +5,7 @@ import entities.Staff;
 import entities.RoomProcedure;
 import entities.ProcedureEntity;
 import entities.Booking;
+import entities.HotelRoom;
 import services.ProcedureScheduleService;
 import services.StaffService;
 import services.RoomProcedureService;
@@ -18,6 +19,9 @@ import orm.EntityManagerFactory;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
+
+import dto.PaginationResult;
+
 import java.io.IOException;
 import java.time.LocalDateTime;
 
@@ -112,7 +116,7 @@ public class ProcedureScheduleServlet extends HttpServlet {
             }
         }
 
-        loadAndForward(req, resp);
+        loadProcedureSchedulesWithPagination(req, resp);
     }
 
     @Override
@@ -148,8 +152,8 @@ public class ProcedureScheduleServlet extends HttpServlet {
                 }
             }
         }
-
-        loadAndForward(req, resp);
+        
+        loadProcedureSchedulesWithPagination(req, resp);
     }
 
     private void loadAndForward(HttpServletRequest req, HttpServletResponse resp)
@@ -159,6 +163,33 @@ public class ProcedureScheduleServlet extends HttpServlet {
         req.setAttribute("rooms", roomProcedureService.findAll());
         req.setAttribute("procedures", procedureService.findAll());
         req.setAttribute("bookings", bookingService.findAll());
+        req.getRequestDispatcher("/WEB-INF/views/procedure-schedule.jsp").forward(req, resp);
+    }
+    
+    private void loadProcedureSchedulesWithPagination(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        int page = 1;
+        int size = 10;
+        try {
+            String pageStr = req.getParameter("page");
+            String sizeStr = req.getParameter("size");
+            if (pageStr != null && !pageStr.isEmpty()) page = Math.max(1, Integer.parseInt(pageStr));
+            if (sizeStr != null && !sizeStr.isEmpty()) size = Math.max(1, Integer.parseInt(sizeStr));
+        } catch (Exception ignored) {}
+
+        PaginationResult<ProcedureSchedule> pagination = scheduleService.findPaginated(page, size);
+
+        req.setAttribute("pagination", pagination);
+        req.setAttribute("currentPage", page);
+        req.setAttribute("pageSize", size);
+        
+        req.setAttribute("schedules", scheduleService.findAll());
+        req.setAttribute("staffList", staffService.findAll());
+        req.setAttribute("rooms", roomProcedureService.findAll());
+        req.setAttribute("procedures", procedureService.findAll());
+        req.setAttribute("bookings", bookingService.findAll());
+
         req.getRequestDispatcher("/WEB-INF/views/procedure-schedule.jsp").forward(req, resp);
     }
 }

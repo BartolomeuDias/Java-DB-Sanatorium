@@ -1,4 +1,3 @@
-// dto/PaginationResult.java
 package dto;
 
 import java.util.List;

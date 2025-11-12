@@ -83,6 +83,7 @@ public class ClientServlet extends HttpServlet {
             }
         }
 
+//        loadClientsAndForward(req, resp);
         loadClientsWithPagination(req, resp);
     }
 
@@ -123,6 +124,7 @@ public class ClientServlet extends HttpServlet {
         }
 
         // ВСЕГДА forward — чтобы сохранить атрибуты
+//        loadClientsAndForward(req, resp);
         loadClientsWithPagination(req, resp);
     }
 
