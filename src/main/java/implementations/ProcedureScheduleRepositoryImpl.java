@@ -55,4 +55,21 @@ public class ProcedureScheduleRepositoryImpl implements ProcedureScheduleReposit
             }
         }
 	}
+	
+	@Override
+	public List<ProcedureSchedule> findPaginated(int offset, int limit) {
+	    Map<Integer, Object> data = em.getDataForClass(ProcedureSchedule.class);
+	    return data.values().stream()
+	            .map(obj -> (ProcedureSchedule) obj)
+	            .sorted((p1, p2) -> Integer.compare(p1.getScheduleId(), p2.getScheduleId()))
+	            .skip(offset)
+	            .limit(limit)
+	            .toList();
+	}
+
+	@Override
+	public int countAll() {
+	    Map<Integer, Object> data = em.getDataForClass(ProcedureSchedule.class);
+	    return data.size();
+	}
 }

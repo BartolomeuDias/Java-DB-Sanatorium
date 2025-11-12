@@ -8,6 +8,9 @@ import orm.EntityManagerFactory;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
+
+import dto.PaginationResult;
+
 import java.io.IOException;
 import java.sql.Date;
 import java.time.LocalDate;
@@ -80,7 +83,7 @@ public class ClientServlet extends HttpServlet {
             }
         }
 
-        loadClientsAndForward(req, resp);
+        loadClientsWithPagination(req, resp);
     }
 
     @Override
@@ -120,12 +123,33 @@ public class ClientServlet extends HttpServlet {
         }
 
         // ВСЕГДА forward — чтобы сохранить атрибуты
-        loadClientsAndForward(req, resp);
+        loadClientsWithPagination(req, resp);
     }
 
     private void loadClientsAndForward(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setAttribute("clients", clientService.findAll());
+        req.getRequestDispatcher("/WEB-INF/views/clients.jsp").forward(req, resp);
+    }
+    
+    private void loadClientsWithPagination(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        int page = 1;
+        int size = 10;
+        try {
+            String pageStr = req.getParameter("page");
+            String sizeStr = req.getParameter("size");
+            if (pageStr != null && !pageStr.isEmpty()) page = Math.max(1, Integer.parseInt(pageStr));
+            if (sizeStr != null && !sizeStr.isEmpty()) size = Math.max(1, Integer.parseInt(sizeStr));
+        } catch (Exception ignored) {}
+
+        PaginationResult<Client> pagination = clientService.findPaginated(page, size);
+
+        req.setAttribute("pagination", pagination);
+        req.setAttribute("currentPage", page);
+        req.setAttribute("pageSize", size);
+
         req.getRequestDispatcher("/WEB-INF/views/clients.jsp").forward(req, resp);
     }
 }

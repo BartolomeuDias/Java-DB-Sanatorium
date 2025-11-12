@@ -8,4 +8,7 @@ public interface Repository<T> {
     List<T> findAll();
     void update(T entity);
     void deleteById(Integer entity);
+    
+    List<T> findPaginated(int offset, int limit);
+    int countAll();
 }

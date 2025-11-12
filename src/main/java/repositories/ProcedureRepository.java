@@ -10,4 +10,7 @@ public interface ProcedureRepository extends Repository<ProcedureEntity> {
     List<ProcedureEntity> findAll();
     void update(ProcedureEntity procedure);
     void deleteById(Integer id);
+    
+    List<ProcedureEntity> findPaginated(int offset, int limit);
+    int countAll();
 }

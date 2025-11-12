@@ -2,6 +2,7 @@ package services;
 
 import java.util.List;
 
+import dto.PaginationResult;
 import entities.Staff;
 import repositories.ProcedureScheduleRepository;
 import repositories.StaffRepository;
@@ -77,5 +78,12 @@ public class StaffService {
         }
 
         staffRepository.deleteById(id);
+    }
+    
+    public PaginationResult<Staff> findPaginated(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Staff> staff = staffRepository.findPaginated(offset, size);
+        int total = staffRepository.countAll();
+        return new PaginationResult<>(staff, total, page, size);
     }
 }

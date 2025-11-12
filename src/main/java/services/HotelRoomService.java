@@ -2,6 +2,7 @@ package services;
 
 import java.util.List;
 
+import dto.PaginationResult;
 import entities.HotelRoom;
 import repositories.BookingRepository;
 import repositories.HotelRoomRepository;
@@ -74,5 +75,12 @@ public class HotelRoomService {
         }
 
         hotelRoomRepository.deleteById(id);
+    }
+    
+    public PaginationResult<HotelRoom> findPaginated(int page, int size) {
+        int offset = (page - 1) * size;
+        List<HotelRoom> hotelRooms = hotelRoomRepository.findPaginated(offset, size);
+        int total = hotelRoomRepository.countAll();
+        return new PaginationResult<>(hotelRooms, total, page, size);
     }
 }

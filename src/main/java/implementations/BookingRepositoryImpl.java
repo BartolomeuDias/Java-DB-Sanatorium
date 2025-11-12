@@ -55,4 +55,21 @@ public class BookingRepositoryImpl implements BookingRepository {
             }
         }
 	}
+	
+	@Override
+	public List<Booking> findPaginated(int offset, int limit) {
+	    Map<Integer, Object> data = em.getDataForClass(Booking.class);
+	    return data.values().stream()
+	            .map(obj -> (Booking) obj)
+	            .sorted((b1, b2) -> Integer.compare(b1.getBookingId(), b2.getBookingId()))
+	            .skip(offset)
+	            .limit(limit)
+	            .toList();
+	}
+
+	@Override
+	public int countAll() {
+	    Map<Integer, Object> data = em.getDataForClass(Booking.class);
+	    return data.size();
+	}
 }

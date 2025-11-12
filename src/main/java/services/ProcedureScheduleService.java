@@ -4,6 +4,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import dto.PaginationResult;
 import entities.*;
 import repositories.*;
 import validation.ProcedureScheduleValidator;
@@ -117,5 +118,12 @@ public class ProcedureScheduleService {
 
     public void deleteById(int id) {
         scheduleRepository.deleteById(id);
+    }
+    
+    public PaginationResult<ProcedureSchedule> findPaginated(int page, int size) {
+        int offset = (page - 1) * size;
+        List<ProcedureSchedule> schedules = scheduleRepository.findPaginated(offset, size);
+        int total = scheduleRepository.countAll();
+        return new PaginationResult<>(schedules, total, page, size);
     }
 }

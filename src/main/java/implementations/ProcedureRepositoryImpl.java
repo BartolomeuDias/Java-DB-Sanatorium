@@ -55,4 +55,21 @@ public class ProcedureRepositoryImpl implements ProcedureRepository {
             }
         }
 	}
+	
+	@Override
+	public List<ProcedureEntity> findPaginated(int offset, int limit) {
+	    Map<Integer, Object> data = em.getDataForClass(ProcedureEntity.class);
+	    return data.values().stream()
+	            .map(obj -> (ProcedureEntity) obj)
+	            .sorted((p1, p2) -> Integer.compare(p1.getProcedureId(), p2.getProcedureId()))
+	            .skip(offset)
+	            .limit(limit)
+	            .toList();
+	}
+
+	@Override
+	public int countAll() {
+	    Map<Integer, Object> data = em.getDataForClass(ProcedureEntity.class);
+	    return data.size();
+	}
 }

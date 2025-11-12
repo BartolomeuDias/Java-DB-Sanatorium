@@ -12,4 +12,7 @@ public interface HotelRoomRepository extends Repository<HotelRoom> {
     void deleteById(Integer id);
     
     HotelRoom findByRoomNumber(String roomNumber);
+    
+    List<HotelRoom> findPaginated(int offset, int limit);
+    int countAll();
 }

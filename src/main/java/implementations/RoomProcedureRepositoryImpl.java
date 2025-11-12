@@ -63,4 +63,21 @@ public class RoomProcedureRepositoryImpl implements RoomProcedureRepository{
 	            .findFirst()
 	            .orElse(null);
 	}
+	
+	@Override
+	public List<RoomProcedure> findPaginated(int offset, int limit) {
+	    Map<Integer, Object> data = em.getDataForClass(RoomProcedure.class);
+	    return data.values().stream()
+	            .map(obj -> (RoomProcedure) obj)
+	            .sorted((r1, r2) -> Integer.compare(r1.getRoomId(), r2.getRoomId()))
+	            .skip(offset)
+	            .limit(limit)
+	            .toList();
+	}
+
+	@Override
+	public int countAll() {
+	    Map<Integer, Object> data = em.getDataForClass(RoomProcedure.class);
+	    return data.size();
+	}
 }

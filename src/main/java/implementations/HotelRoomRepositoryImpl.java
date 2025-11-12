@@ -63,4 +63,21 @@ public class HotelRoomRepositoryImpl implements HotelRoomRepository{
 	            .findFirst()
 	            .orElse(null);
 	}
+	
+	@Override
+	public List<HotelRoom> findPaginated(int offset, int limit) {
+	    Map<Integer, Object> data = em.getDataForClass(HotelRoom.class);
+	    return data.values().stream()
+	            .map(obj -> (HotelRoom) obj)
+	            .sorted((h1, h2) -> Integer.compare(h1.getHotelRoomId(), h2.getHotelRoomId()))
+	            .skip(offset)
+	            .limit(limit)
+	            .toList();
+	}
+
+	@Override
+	public int countAll() {
+	    Map<Integer, Object> data = em.getDataForClass(HotelRoom.class);
+	    return data.size();
+	}
 }

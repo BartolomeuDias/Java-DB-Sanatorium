@@ -4,6 +4,7 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 
+import dto.PaginationResult;
 import entities.Booking;
 import entities.Client;
 import entities.HotelRoom;
@@ -114,5 +115,12 @@ public class BookingService {
         }
 
         bookingRepository.deleteById(id);
+    }
+    
+    public PaginationResult<Booking> findPaginated(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Booking> bookings = bookingRepository.findPaginated(offset, size);
+        int total = bookingRepository.countAll();
+        return new PaginationResult<>(bookings, total, page, size);
     }
 }

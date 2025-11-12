@@ -72,4 +72,21 @@ public class ClientRepositoryImpl implements ClientRepository {
 	            .findFirst()
 	            .orElse(null);
 	}
+	
+	@Override
+	public List<Client> findPaginated(int offset, int limit) {
+	    Map<Integer, Object> data = em.getDataForClass(Client.class);
+	    return data.values().stream()
+	            .map(obj -> (Client) obj)
+	            .sorted((c1, c2) -> Integer.compare(c1.getClientId(), c2.getClientId()))
+	            .skip(offset)
+	            .limit(limit)
+	            .toList();
+	}
+
+	@Override
+	public int countAll() {
+	    Map<Integer, Object> data = em.getDataForClass(Client.class);
+	    return data.size();
+	}
 }
