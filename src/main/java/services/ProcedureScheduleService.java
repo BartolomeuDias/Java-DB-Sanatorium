@@ -4,7 +4,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import dto.PaginationResult;
+import page_utils.PaginationResult;
 import entities.*;
 import repositories.*;
 import validation.ProcedureScheduleValidator;

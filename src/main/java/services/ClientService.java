@@ -4,7 +4,7 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 
-import dto.PaginationResult;
+import page_utils.PaginationResult;
 import entities.Client;
 import repositories.BookingRepository;
 import repositories.ClientRepository;

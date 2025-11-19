@@ -2,7 +2,7 @@ package services;
 
 import java.util.List;
 
-import dto.PaginationResult;
+import page_utils.PaginationResult;
 import entities.Staff;
 import repositories.ProcedureScheduleRepository;
 import repositories.StaffRepository;

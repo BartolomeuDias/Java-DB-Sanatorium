@@ -3,7 +3,7 @@ package services;
 import java.math.BigDecimal;
 import java.util.List;
 
-import dto.PaginationResult;
+import page_utils.PaginationResult;
 import entities.ProcedureEntity;
 import repositories.ProcedureRepository;
 import repositories.ProcedureScheduleRepository;

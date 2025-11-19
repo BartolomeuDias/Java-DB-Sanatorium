@@ -17,7 +17,7 @@ import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
-import dto.PaginationResult;
+import page_utils.PaginationResult;
 
 import java.io.IOException;
 import java.time.LocalDateTime;

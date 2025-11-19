@@ -2,7 +2,7 @@ package services;
 
 import java.util.List;
 
-import dto.PaginationResult;
+import page_utils.PaginationResult;
 import entities.HotelRoom;
 import repositories.BookingRepository;
 import repositories.HotelRoomRepository;
