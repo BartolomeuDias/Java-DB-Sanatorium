@@ -10,4 +10,7 @@ public interface ProcedureScheduleRepository extends Repository<ProcedureSchedul
     List<ProcedureSchedule> findAll();
     void update(ProcedureSchedule schedule);
     void deleteById(Integer id);
+    
+    List<ProcedureSchedule> findPaginated(int offset, int limit);
+    int countAll();
 }

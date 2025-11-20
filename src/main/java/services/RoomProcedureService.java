@@ -2,6 +2,7 @@ package services;
 
 import java.util.List;
 
+import page_utils.PaginationResult;
 import entities.RoomProcedure;
 import repositories.ProcedureScheduleRepository;
 import repositories.RoomProcedureRepository;
@@ -74,5 +75,12 @@ public class RoomProcedureService {
         }
 
         roomProcedureRepository.deleteById(id);
+    }
+    
+    public PaginationResult<RoomProcedure> findPaginated(int page, int size) {
+        int offset = (page - 1) * size;
+        List<RoomProcedure> procedureRooms = roomProcedureRepository.findPaginated(offset, size);
+        int total = roomProcedureRepository.countAll();
+        return new PaginationResult<>(procedureRooms, total, page, size);
     }
 }

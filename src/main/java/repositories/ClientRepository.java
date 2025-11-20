@@ -13,4 +13,7 @@ public interface ClientRepository extends Repository<Client> {
     
     Client findByPhone(String phone);
     Client findByEmail(String email);
+    
+    List<Client> findPaginated(int offset, int limit);
+    int countAll();
 }

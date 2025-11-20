@@ -63,4 +63,21 @@ public class StaffRepositoryImpl implements StaffRepository {
 	            .findFirst()
 	            .orElse(null);
 	}
+	
+	@Override
+	public List<Staff> findPaginated(int offset, int limit) {
+	    Map<Integer, Object> data = em.getDataForClass(Staff.class);
+	    return data.values().stream()
+	            .map(obj -> (Staff) obj)
+	            .sorted((s1, s2) -> Integer.compare(s1.getStaffId(), s2.getStaffId()))
+	            .skip(offset)
+	            .limit(limit)
+	            .toList();
+	}
+
+	@Override
+	public int countAll() {
+	    Map<Integer, Object> data = em.getDataForClass(Staff.class);
+	    return data.size();
+	}
 }

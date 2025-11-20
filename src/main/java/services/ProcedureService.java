@@ -3,6 +3,7 @@ package services;
 import java.math.BigDecimal;
 import java.util.List;
 
+import page_utils.PaginationResult;
 import entities.ProcedureEntity;
 import repositories.ProcedureRepository;
 import repositories.ProcedureScheduleRepository;
@@ -69,5 +70,12 @@ public class ProcedureService {
         }
 
         procedureRepository.deleteById(id);
+    }
+    
+    public PaginationResult<ProcedureEntity> findPaginated(int page, int size) {
+        int offset = (page - 1) * size;
+        List<ProcedureEntity> procedures = procedureRepository.findPaginated(offset, size);
+        int total = procedureRepository.countAll();
+        return new PaginationResult<>(procedures, total, page, size);
     }
 }

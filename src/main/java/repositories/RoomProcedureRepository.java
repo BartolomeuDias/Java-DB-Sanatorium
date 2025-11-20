@@ -12,4 +12,7 @@ public interface RoomProcedureRepository extends Repository<RoomProcedure> {
     void deleteById(Integer id);
     
     RoomProcedure findByRoomNumber(String roomNumber);
+    
+    List<RoomProcedure> findPaginated(int offset, int limit);
+    int countAll();
 }

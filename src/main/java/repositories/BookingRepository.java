@@ -10,4 +10,7 @@ public interface BookingRepository extends Repository<Booking> {
     List<Booking> findAll();
     void update(Booking booking);
     void deleteById(Integer id);
+    
+    List<Booking> findPaginated(int offset, int limit);
+    int countAll();
 }
